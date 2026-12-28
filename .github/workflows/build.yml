@@ -17,3 +17,12 @@ jobs:
         shell: cmd
       - run: build.cmd arm64
         shell: cmd
+      - run: installer.cmd
+        shell: cmd
+      - name: Проверить установщик
+        run: ./tests/installer.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: dist/ADB-Screenshot-Setup.exe

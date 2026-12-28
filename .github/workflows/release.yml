@@ -39,6 +39,17 @@ jobs:
             $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLower()
             "$hash  $name" | Set-Content "dist/$name.sha256"
           }
+      - run: installer.cmd
+        shell: cmd
+      - name: Проверить установщик
+        run: ./tests/installer.ps1
+        shell: pwsh
+      - name: Контрольная сумма установщика
+        shell: pwsh
+        run: |
+          $name = 'ADB-Screenshot-Setup.exe'
+          $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name" | Set-Content "dist/$name.sha256"
       - name: Создать релиз
         shell: pwsh
         env:
