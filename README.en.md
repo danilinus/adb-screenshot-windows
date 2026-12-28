@@ -13,7 +13,7 @@ From the Start menu or with a keyboard shortcut, without Android Studio or a ter
 [![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](#installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1565C0)](LICENSE)
 
-**English** · [Русский](README.md) · [macOS version](https://github.com/danilinus/adb-screenshot)
+**English** · [Русский](README.md) · [macOS version](https://github.com/danilinus/adb-screenshot-macos)
 
 </div>
 

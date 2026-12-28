@@ -13,7 +13,7 @@
 [![Windows 10 и 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](#установка)
 [![Лицензия: MIT](https://img.shields.io/badge/лицензия-MIT-1565C0)](LICENSE)
 
-[English](README.en.md) · **Русский** · [Версия для macOS](https://github.com/danilinus/adb-screenshot)
+[English](README.en.md) · **Русский** · [Версия для macOS](https://github.com/danilinus/adb-screenshot-macos)
 
 </div>
 
