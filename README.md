@@ -15,6 +15,10 @@
 
 [English](README.en.md) · **Русский** · [Версия для macOS](https://github.com/danilinus/adb-screenshot-macos)
 
+<img src="docs/images/ru/notification.png" width="340" alt="Уведомление со снимком и подписью «Скопировано и сохранено»">
+&nbsp;&nbsp;
+<img src="docs/images/ru/settings.png" width="400" alt="Окно настроек">
+
 </div>
 
 ## Возможности

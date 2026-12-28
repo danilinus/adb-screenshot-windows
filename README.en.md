@@ -15,6 +15,10 @@ From the Start menu or with a keyboard shortcut, without Android Studio or a ter
 
 **English** · [Русский](README.md) · [macOS version](https://github.com/danilinus/adb-screenshot-macos)
 
+<img src="docs/images/en/notification.png" width="340" alt="Notification with the screenshot, labelled “Copied and saved”">
+&nbsp;&nbsp;
+<img src="docs/images/en/settings.png" width="400" alt="Settings window">
+
 </div>
 
 ## Features
