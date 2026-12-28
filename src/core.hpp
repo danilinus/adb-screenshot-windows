@@ -30,6 +30,10 @@ struct ShotError {
     std::wstring title, detail;
     /// Поможет ли подключение по IP: тогда в уведомлении появится кнопка.
     bool offersConnect = false;
+    /// adb не найден: в уведомлении будет кнопка установки.
+    bool offersInstall = false;
+    /// Путь из настроек не подошёл: кнопка настроек.
+    bool offersSettings = false;
 };
 
 struct Device {
@@ -46,11 +50,14 @@ struct Device {
 /// Порядок: последнее использованное, затем телефоны (USB раньше Wi‑Fi), затем эмуляторы.
 std::vector<Device> arrange(std::vector<Device> devices, const std::wstring& lastUsedID);
 
+/// Путь, указанный вручную: сам adb.exe, папка с ним или папка Android SDK. Пустая строка, если adb там нет.
+std::wstring resolveAdb(const std::wstring& typed);
+
 struct Adb {
     std::wstring path;
 
-    /// Бросает ShotError, если adb.exe не найден.
-    static Adb locate();
+    /// chosen — путь из настроек; пустой означает искать самим. Бросает ShotError, если adb.exe не найден.
+    static Adb locate(const std::wstring& chosen = L"");
     std::string run(const std::vector<std::wstring>& args, DWORD timeoutMs) const;
     std::vector<Device> devices(bool includeEmulators, const std::wstring& lastUsedID) const;
     Device connect(const std::wstring& address) const;

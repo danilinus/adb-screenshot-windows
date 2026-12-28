@@ -65,3 +65,11 @@
 "Large preview" = "Большое превью";
 "Preview on the side" = "Превью сбоку";
 "Thumbnail" = "Миниатюра";
+"Install adb" = "Установить adb";
+"Path to adb" = "Путь к adb";
+"Found automatically. Enter a path to use another adb." = "Найден сам. Укажите путь, чтобы взять другой adb.";
+"adb was not found. Install Platform-Tools or enter the path to adb.exe." = "adb не найден. Установите Platform-Tools или укажите путь к adb.exe.";
+"This path is used instead of the automatic search." = "Этот путь используется вместо поиска.";
+"There is no adb.exe at this path." = "По этому пути нет adb.exe.";
+"Check the path to adb in Settings" = "Проверьте путь к adb в настройках";
+"Not found" = "Не найден";

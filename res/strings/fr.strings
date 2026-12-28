@@ -65,3 +65,11 @@
 "Large preview" = "Grand aperçu";
 "Preview on the side" = "Aperçu sur le côté";
 "Thumbnail" = "Miniature";
+"Install adb" = "Installer adb";
+"Path to adb" = "Chemin d’adb";
+"Found automatically. Enter a path to use another adb." = "Trouvé automatiquement. Saisissez un chemin pour utiliser un autre adb.";
+"adb was not found. Install Platform-Tools or enter the path to adb.exe." = "adb est introuvable. Installez Platform-Tools ou indiquez le chemin d’adb.exe.";
+"This path is used instead of the automatic search." = "Ce chemin est utilisé à la place de la recherche.";
+"There is no adb.exe at this path." = "Aucun adb.exe à cet emplacement.";
+"Check the path to adb in Settings" = "Vérifiez le chemin d’adb dans les réglages";
+"Not found" = "Introuvable";

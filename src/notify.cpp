@@ -181,6 +181,10 @@ void failed(const std::wstring& title, const std::wstring& detail, const std::ws
     show(L"none", texts({title, detail}), actions, true);
 }
 
+void failedWithButton(const std::wstring& title, const std::wstring& detail, const std::wstring& label, const wchar_t* action) {
+    show(L"none", texts({title, detail}), button(label, action), true);
+}
+
 void shortcutTaken(const std::wstring& title, const std::wstring& detail) {
     show(settings, texts({title, detail}), button(L("Settings…"), settings));
 }

@@ -65,3 +65,11 @@
 "Large preview" = "大きなプレビュー";
 "Preview on the side" = "横にプレビュー";
 "Thumbnail" = "サムネイル";
+"Install adb" = "adb をインストール";
+"Path to adb" = "adb のパス";
+"Found automatically. Enter a path to use another adb." = "自動で見つかりました。別の adb を使うにはパスを入力してください。";
+"adb was not found. Install Platform-Tools or enter the path to adb.exe." = "adb が見つかりません。Platform-Tools をインストールするか、adb.exe のパスを指定してください。";
+"This path is used instead of the automatic search." = "自動検索の代わりにこのパスを使います。";
+"There is no adb.exe at this path." = "このパスに adb.exe はありません。";
+"Check the path to adb in Settings" = "設定で adb のパスを確認してください";
+"Not found" = "見つかりません";

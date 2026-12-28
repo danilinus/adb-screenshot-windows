@@ -188,6 +188,10 @@ void fail(const ShotError& error) {
     busy = false;
     if (error.offersConnect)
         showConnect(error.title, error.detail);
+    else if (error.offersInstall)
+        notify::failedWithButton(error.title, error.detail, L("Install adb"), notify::installAdb);
+    else if (error.offersSettings)
+        notify::failedWithButton(error.title, error.detail, L("Settings…"), notify::settings);
     else
         notify::failed(error.title, error.detail);
 }
@@ -273,9 +277,9 @@ void capture(std::wstring address) {
     notify::clear();
     startWorking(address.empty() ? L("Taking a screenshot…") : L("Connecting…"));
     bool includeEmulators = settings->includeEmulators;
-    std::wstring lastID = settings->lastDeviceID;
-    background([address, includeEmulators, lastID] {
-        Adb adb = Adb::locate();
+    std::wstring lastID = settings->lastDeviceID, adbPath = settings->adbPath;
+    background([address, includeEmulators, lastID, adbPath] {
+        Adb adb = Adb::locate(adbPath);
         if (!address.empty()) {
             take(adb, adb.connect(address));
             return;
@@ -305,11 +309,25 @@ void connectTo(const std::wstring& typed) {
     capture(*address);
 }
 
+// Пакет Google ставится через winget в видимом окне: его условия пользователь принимает сам.
+void installAdb() {
+    wchar_t winget[MAX_PATH] = {}, command[MAX_PATH] = {};
+    ExpandEnvironmentStringsW(L"%LOCALAPPDATA%\\Microsoft\\WindowsApps\\winget.exe", winget, MAX_PATH);
+    if (GetFileAttributesW(winget) == INVALID_FILE_ATTRIBUTES) {  // нет winget — страница загрузки
+        ShellExecuteW(nullptr, L"open", L"https://developer.android.com/tools/releases/platform-tools", nullptr, nullptr, SW_SHOWNORMAL);
+        return;
+    }
+    ExpandEnvironmentStringsW(L"%SystemRoot%\\System32\\cmd.exe", command, MAX_PATH);
+    std::wstring arguments = L"/k \"\"" + std::wstring(winget) + L"\" install --exact --id Google.PlatformTools --source winget\"";
+    ShellExecuteW(nullptr, L"open", command, arguments.c_str(), nullptr, SW_SHOWNORMAL);
+}
+
 void notificationInvoked(const std::wstring& action, const std::wstring& address) {
     if (action == notify::open) openLastShot();
     else if (action == notify::reveal) revealLastShot();
     else if (action == notify::settings) openSettings();
     else if (action == notify::connect) connectTo(address);
+    else if (action == notify::installAdb) installAdb();
 }
 
 // ---- Окно ----

@@ -65,3 +65,11 @@
 "Large preview" = "Büyük önizleme";
 "Preview on the side" = "Yanda önizleme";
 "Thumbnail" = "Küçük resim";
+"Install adb" = "adb’yi yükle";
+"Path to adb" = "adb yolu";
+"Found automatically. Enter a path to use another adb." = "Otomatik bulundu. Başka bir adb kullanmak için yol girin.";
+"adb was not found. Install Platform-Tools or enter the path to adb.exe." = "adb bulunamadı. Platform-Tools’u yükleyin veya adb.exe yolunu girin.";
+"This path is used instead of the automatic search." = "Arama yerine bu yol kullanılıyor.";
+"There is no adb.exe at this path." = "Bu yolda adb.exe yok.";
+"Check the path to adb in Settings" = "Ayarlardaki adb yolunu kontrol edin";
+"Not found" = "Bulunamadı";

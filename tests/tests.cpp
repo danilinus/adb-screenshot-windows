@@ -132,6 +132,19 @@ int main() {
     check(broken, "вывод без PNG — ошибка");
     check(!decodePng("\x89PNG\r\n\x1a\ndata"), "повреждённый снимок не разбирается");
 
+    std::wstring own = folderOfTests(), adbExe = own + L"\\fake\\adb.exe";
+    check(resolveAdb(adbExe) == adbExe && resolveAdb(L" \"" + adbExe + L"\" ") == adbExe, "путь к adb можно вставить в кавычках");
+    check(resolveAdb(own + L"\\fake\\") == adbExe, "можно указать папку с adb");
+    check(resolveAdb(L"fake\\adb.exe").empty() && resolveAdb(own + L"\\нет").empty(), "неполный и неверный путь не берутся");
+    check(Adb::locate(adbExe).path == adbExe, "путь из настроек важнее поиска");
+    bool wrongPath = false;
+    try {
+        Adb::locate(own + L"\\нет\\adb.exe");
+    } catch (const ShotError& e) {
+        wrongPath = e.offersSettings && !e.offersInstall;
+    }
+    check(wrongPath, "неверный путь из настроек не подменяется молча");
+
     wchar_t temp[MAX_PATH + 1];
     GetTempPathW(MAX_PATH + 1, temp);
     std::wstring folder = temp + (L"adb-screenshot-tests-" + std::to_wstring(GetTickCount64()));
@@ -153,6 +166,7 @@ int main() {
         s.saveToFile = false;
         s.folder = folder;
         s.lastAddress = L"192.168.1.5";
+        s.adbPath = L"C:\\tools\\adb.exe";
         s.trayIcon = TrayIcon::framedPhone;
         s.notification = NotificationStyle::large;
         s.save();
@@ -160,6 +174,7 @@ int main() {
         check(!again.shortcut && !again.saveToFile && again.folder == folder, "настройки сохраняются, сочетание можно отключить");
         check(again.lastAddress == L"192.168.1.5" && again.trayIcon == TrayIcon::framedPhone, "адрес и значок запоминаются");
         check(again.notification == NotificationStyle::large, "вид уведомления запоминается");
+        check(again.adbPath == L"C:\\tools\\adb.exe", "путь к adb запоминается");
         s.shortcut = Shortcut{VK_F1, MOD_CONTROL};
         s.save();
         check(Settings(root).shortcut && Settings(root).shortcut->label() == L"Ctrl + F1", "своё сочетание сохраняется");

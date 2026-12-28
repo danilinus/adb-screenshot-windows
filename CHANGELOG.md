@@ -2,6 +2,8 @@
 
 ## 1.0.1
 
+- Если adb не найден, в уведомлении есть кнопка «Установить adb». / When adb is missing, the notification has an "Install adb" button.
+- Путь к adb можно указать в настройках. / The path to adb can be set in Settings.
 - Добавлен установщик `ADB-Screenshot-Setup.exe` для x64 и ARM64: не требует прав администратора, при обновлении сам закрывает и снова запускает приложение, при удалении убирает автозапуск и ярлык. / Added the `ADB-Screenshot-Setup.exe` installer for x64 and ARM64: no administrator rights needed, it closes and restarts the app on update and removes autostart and the shortcut on uninstall.
 
 Приложение не подписано: если Windows покажет предупреждение SmartScreen, нажмите «Подробнее» → «Выполнить в любом случае». / The app is not signed: if SmartScreen warns you, click More info → Run anyway.

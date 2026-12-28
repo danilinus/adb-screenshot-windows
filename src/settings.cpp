@@ -97,6 +97,7 @@ Settings::Settings(std::wstring registryKey) : root(std::move(registryKey)) {
     showTrayIcon = flag(L"showTrayIcon", true);
     startMenu = flag(L"startMenu", true);
     folder = readString(root, L"folder").value_or(defaultFolder());
+    adbPath = readString(root, L"adbPath").value_or(L"");
     language = readString(root, L"language").value_or(L"");
     lastDeviceID = readString(root, L"lastDevice").value_or(L"");
     lastAddress = readString(root, L"lastAddress").value_or(L"");
@@ -121,6 +122,7 @@ void Settings::save() const {
     writeNumber(root, L"showTrayIcon", showTrayIcon);
     writeNumber(root, L"startMenu", startMenu);
     writeString(root, L"folder", folder);
+    writeString(root, L"adbPath", adbPath);
     writeString(root, L"language", language);
     writeString(root, L"lastDevice", lastDeviceID);
     writeString(root, L"lastAddress", lastAddress);

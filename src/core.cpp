@@ -172,7 +172,44 @@ static std::wstring environment(const wchar_t* name) {
     return value;
 }
 
-Adb Adb::locate() {
+// Explorer копирует путь в кавычках, поэтому они отбрасываются вместе с пробелами.
+static std::wstring trimmed(const std::wstring& typed) {
+    size_t start = typed.find_first_not_of(L" \t\""), end = typed.find_last_not_of(L" \t\"");
+    return start == std::wstring::npos ? L"" : typed.substr(start, end - start + 1);
+}
+
+std::wstring resolveAdb(const std::wstring& typed) {
+    std::wstring path = trimmed(typed);
+    if (path.rfind(L"~\\", 0) == 0) path = environment(L"USERPROFILE") + path.substr(1);
+    wchar_t expanded[32768] = {};
+    DWORD n = ExpandEnvironmentStringsW(path.c_str(), expanded, 32768);
+    if (n && n <= 32768) path = expanded;
+    while (path.size() > 3 && path.back() == L'\\') path.pop_back();
+    // Только полный путь: относительный искался бы в текущей папке.
+    if (path.size() < 3 || (path[1] != L':' && path.rfind(L"\\\\", 0) != 0)) return L"";
+    if (fileExists(path)) return path.size() > 4 && _wcsicmp(path.c_str() + path.size() - 4, L".exe") == 0 ? path : L"";
+    for (const wchar_t* inside : {L"\\adb.exe", L"\\platform-tools\\adb.exe"})
+        if (fileExists(path + inside)) return path + inside;
+    return L"";
+}
+
+// PATH из реестра: после установки Platform-Tools у работающего приложения остаётся старый.
+static std::wstring storedPath(HKEY root, const wchar_t* key) {
+    std::wstring value(32768, 0);
+    DWORD size = (DWORD)(value.size() * sizeof(wchar_t));
+    if (RegGetValueW(root, key, L"Path", RRF_RT_REG_SZ, nullptr, value.data(), &size) != ERROR_SUCCESS) return L"";
+    value.resize(wcslen(value.c_str()));
+    return value;
+}
+
+Adb Adb::locate(const std::wstring& chosen) {
+    if (!trimmed(chosen).empty()) {
+        std::wstring path = resolveAdb(chosen);
+        if (!path.empty()) return Adb{path};
+        ShotError error{L("adb not found"), L("Check the path to adb in Settings")};
+        error.offersSettings = true;
+        throw error;
+    }
     std::vector<std::wstring> candidates;
     for (const wchar_t* variable : {L"ANDROID_HOME", L"ANDROID_SDK_ROOT"}) {
         std::wstring root = environment(variable);
@@ -181,7 +218,8 @@ Adb Adb::locate() {
     std::wstring local = environment(L"LOCALAPPDATA");
     candidates.push_back(local + L"\\Android\\Sdk\\platform-tools\\adb.exe"); // Android Studio
     // PATH: winget, scoop, chocolatey и ручная установка. Текущую папку не берём.
-    std::wstring path = environment(L"PATH");
+    std::wstring path = environment(L"PATH") + L";" + storedPath(HKEY_CURRENT_USER, L"Environment") + L";" +
+                        storedPath(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment");
     for (size_t start = 0; start < path.size();) {
         size_t end = path.find(L';', start);
         if (end == std::wstring::npos) end = path.size();
@@ -196,7 +234,9 @@ Adb Adb::locate() {
 
     for (const auto& candidate : candidates)
         if (fileExists(candidate)) return Adb{candidate};
-    throw ShotError{L("adb not found"), L("Install Android SDK Platform-Tools")};
+    ShotError error{L("adb not found"), L("Install Android SDK Platform-Tools")};
+    error.offersInstall = true;
+    throw error;
 }
 
 /// Экранирование аргумента по правилам разбора командной строки Windows.

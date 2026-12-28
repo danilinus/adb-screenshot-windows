@@ -65,3 +65,11 @@
 "Large preview" = "大预览图";
 "Preview on the side" = "侧边预览图";
 "Thumbnail" = "缩略图";
+"Install adb" = "安装 adb";
+"Path to adb" = "adb 路径";
+"Found automatically. Enter a path to use another adb." = "已自动找到。如需使用其他 adb，请输入路径。";
+"adb was not found. Install Platform-Tools or enter the path to adb.exe." = "未找到 adb。请安装 Platform-Tools，或输入 adb.exe 的路径。";
+"This path is used instead of the automatic search." = "使用此路径，不再自动查找。";
+"There is no adb.exe at this path." = "此路径下没有 adb.exe。";
+"Check the path to adb in Settings" = "请在设置中检查 adb 路径";
+"Not found" = "未找到";

@@ -14,6 +14,7 @@ inline constexpr const wchar_t* open = L"open";
 inline constexpr const wchar_t* reveal = L"reveal";
 inline constexpr const wchar_t* settings = L"settings";
 inline constexpr const wchar_t* connect = L"connect";
+inline constexpr const wchar_t* installAdb = L"install-adb";
 
 /// Нажали на уведомление или кнопку в нём: действие и введённый адрес. Вызывается в потоке интерфейса.
 using Handler = std::function<void(const std::wstring& action, const std::wstring& address)>;
@@ -29,6 +30,8 @@ void done(const std::wstring& title, const std::wstring& device, const std::wstr
 void failed(const std::wstring& title, const std::wstring& detail);
 /// С полем адреса и кнопкой подключения.
 void failed(const std::wstring& title, const std::wstring& detail, const std::wstring& address, const std::wstring& example);
+/// С одной кнопкой: установить adb или открыть настройки.
+void failedWithButton(const std::wstring& title, const std::wstring& detail, const std::wstring& label, const wchar_t* action);
 void shortcutTaken(const std::wstring& title, const std::wstring& detail);
 void clear();
 

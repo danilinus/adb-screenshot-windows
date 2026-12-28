@@ -42,10 +42,11 @@
 winget install Google.PlatformTools
 ```
 
-1. Скачайте `ADB-Screenshot-x64.zip` со [страницы релиза](https://github.com/danilinus/adb-screenshot-windows/releases/latest). Для компьютеров на ARM есть `ADB-Screenshot-arm64.zip`.
-2. Распакуйте архив в постоянную папку, например `%LOCALAPPDATA%\Programs\ADB Screenshot`, и запустите `AdbScreenshot.exe`. Это один файл около 1 МБ: устанавливать его и что-то докачивать не нужно.
-3. Приложение не подписано, поэтому Windows может показать предупреждение SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае».
-4. Чтобы сочетание клавиш работало всегда, включите в настройках «Запускать при входе в систему».
+1. Скачайте `ADB-Screenshot-Setup.exe` со [страницы релиза](https://github.com/danilinus/adb-screenshot-windows/releases/latest) и запустите. Установщик один для x64 и ARM, права администратора не нужны.
+2. Приложение не подписано, поэтому Windows может показать предупреждение SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае».
+3. Чтобы сочетание клавиш работало всегда, отметьте в установщике или в настройках запуск при входе в систему.
+
+Без установки: распакуйте `ADB-Screenshot-x64.zip` (или `arm64`) в постоянную папку и запустите `AdbScreenshot.exe`. Это один файл около 1 МБ.
 
 На телефоне должна быть включена [отладка по USB](https://developer.android.com/studio/debug/dev-options?hl=ru). Для Wi‑Fi на Android 11 и новее телефон нужно один раз [связать с компьютером](https://developer.android.com/tools/adb?hl=ru#connect-to-a-device-over-wi-fi) командой `adb pair` или в Android Studio.
 
@@ -53,7 +54,7 @@ winget install Google.PlatformTools
 
 Откройте их из значка в области уведомлений (он может быть среди скрытых значков, под стрелкой `^`); вид значка тоже можно выбрать. Если значок выключен — кнопкой в уведомлении о снимке.
 
-`adb` ищется в `%ANDROID_HOME%` и `%ANDROID_SDK_ROOT%`, затем в `%LOCALAPPDATA%\Android\Sdk`, в `PATH`, среди ссылок winget и в `C:\platform-tools`.
+`adb` ищется в `%ANDROID_HOME%` и `%ANDROID_SDK_ROOT%`, затем в `%LOCALAPPDATA%\Android\Sdk`, в `PATH`, среди ссылок winget и в `C:\platform-tools`. Если у вас он в другом месте, укажите путь в поле «Путь к adb». Если `adb` не найден совсем, в уведомлении будет кнопка «Установить adb»: она запускает `winget install Google.PlatformTools`, и условия Google вы принимаете сами.
 
 Уведомлений не видно? Проверьте, не включён ли режим «Не беспокоить»: в нём они сразу попадают в центр уведомлений.
 
@@ -77,11 +78,11 @@ winget install Google.PlatformTools
 
 ### Выпуск версии
 
-Поднимите версию в `src/version.h`, опишите её в [CHANGELOG.md](CHANGELOG.md) и отправьте тег `vX.Y.Z`. GitHub Actions соберёт архивы и создаст релиз.
+Поднимите версию в `src/version.h`, опишите её в [CHANGELOG.md](CHANGELOG.md) и отправьте тег `vX.Y.Z`. GitHub Actions соберёт архивы и установщик (Inno Setup, `installer.cmd`), проверит его и создаст релиз.
 
 ## Удаление
 
-Выключите в настройках «Запускать при входе в систему» и «Находить в меню „Пуск“», завершите приложение и удалите его папку. Настройки хранятся в реестре, в `HKCU\Software\danilinus\ADB Screenshot`; значок уведомлений и журнал ошибок — в `%LOCALAPPDATA%\ADB Screenshot`.
+Если ставили установщиком, удалите приложение в «Параметрах» → «Приложения»: оно само закроется, а автозапуск и ярлык исчезнут. Если распаковывали архив, выключите в настройках «Запускать при входе в систему» и «Находить в меню „Пуск“», завершите приложение и удалите его папку. Настройки хранятся в реестре, в `HKCU\Software\danilinus\ADB Screenshot`; значок уведомлений и журнал ошибок — в `%LOCALAPPDATA%\ADB Screenshot`.
 
 ## Лицензия
 

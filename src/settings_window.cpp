@@ -52,9 +52,14 @@ wxc::TextBlock text(std::wstring const& value, double size) {
     return block;
 }
 
+void setNote(wxc::TextBlock const& block, std::wstring const& value, bool warning) {
+    block.Text(value);
+    block.Foreground(warning ? paint(darkTheme ? 0xFFFCE100 : 0xFF9D5D00) : paint(darkTheme ? 0xC5FFFFFF : 0x9E000000));
+}
+
 wxc::TextBlock note(std::wstring const& value, bool warning = false) {
     auto block = text(value, 12);
-    block.Foreground(warning ? paint(darkTheme ? 0xFFFCE100 : 0xFF9D5D00) : paint(darkTheme ? 0xC5FFFFFF : 0x9E000000));
+    setNote(block, value, warning);
     return block;
 }
 
@@ -96,11 +101,24 @@ void restyle() {
                      L"ComboBoxBorderBrushPointerOver"})
         set(key, stroke);
     for (auto key : {L"ButtonBorderThemeThickness", L"ComboBoxBorderThemeThickness"}) set(key, box_value(wx::Thickness{1, 1, 1, 1}));
+    // Поле ввода: старый шаблон при фокусе красит его белым даже в тёмной теме.
+    for (auto key : {L"TextControlBackground", L"TextControlBackgroundPointerOver"}) set(key, fill);
+    set(L"TextControlBackgroundFocused", paint(darkTheme ? 0xFF1E1E1E : 0xFFFFFFFF));
+    for (auto key : {L"TextControlForeground", L"TextControlForegroundPointerOver", L"TextControlForegroundFocused"})
+        set(key, paint(darkTheme ? 0xFFFFFFFF : 0xE4000000));
+    for (auto key : {L"TextControlPlaceholderForeground", L"TextControlPlaceholderForegroundPointerOver",
+                     L"TextControlPlaceholderForegroundFocused"})
+        set(key, paint(darkTheme ? 0x87FFFFFF : 0x72000000));
+    for (auto key : {L"TextControlBorderBrush", L"TextControlBorderBrushPointerOver"}) set(key, stroke);
+    set(L"TextControlBorderBrushFocused", primary);
+    for (auto key : {L"TextControlBorderThemeThickness", L"TextControlBorderThemeThicknessFocused"})
+        set(key, box_value(wx::Thickness{1, 1, 1, 1}));
 }
 
-/// Карточка: значок, название с пояснением и элемент управления справа.
-void card(wchar_t const* code, std::wstring const& title, std::wstring const& detail, wx::FrameworkElement const& control,
-          double gap = 0, bool warning = false) {
+/// Карточка: значок, название с пояснением и элемент управления справа; below — строка под названием.
+/// Возвращает пояснение, чтобы его можно было менять без перестройки окна.
+wxc::TextBlock card(wchar_t const* code, std::wstring const& title, std::wstring const& detail, wx::FrameworkElement const& control,
+                    double gap = 0, bool warning = false, wx::FrameworkElement const& below = nullptr) {
     wxc::Grid grid;
     grid.ColumnSpacing(16);
     for (auto size : {wx::GridLength{0, wx::GridUnitType::Auto}, wx::GridLength{1, wx::GridUnitType::Star},
@@ -117,7 +135,8 @@ void card(wchar_t const* code, std::wstring const& title, std::wstring const& de
     wxc::StackPanel labels;
     labels.VerticalAlignment(wx::VerticalAlignment::Center);
     labels.Children().Append(text(title, 14));
-    if (!detail.empty()) labels.Children().Append(note(detail, warning));
+    auto hint = note(detail, warning);
+    if (!detail.empty()) labels.Children().Append(hint);
     wxc::Grid::SetColumn(labels, 1);
     grid.Children().Append(labels);
 
@@ -134,8 +153,13 @@ void card(wchar_t const* code, std::wstring const& title, std::wstring const& de
     border.Padding({16, 12, 16, 12});
     border.MinHeight(68);
     border.Margin({0, gap, 0, 0});
-    border.Child(grid);
+    wxc::StackPanel content;
+    content.VerticalAlignment(wx::VerticalAlignment::Center);
+    content.Children().Append(grid);
+    if (below) content.Children().Append(below);
+    border.Child(content);
     panel.Children().Append(border);
+    return hint;
 }
 
 /// Значения поменялись: сохранить, применить и перестроить окно.
@@ -330,6 +354,74 @@ std::wstring shortPath(std::wstring const& path) {
     return path;
 }
 
+// ---- Путь к adb ----
+
+struct AdbStatus {
+    std::wstring detail, placeholder;
+    bool warning = false;
+};
+
+AdbStatus adbStatus() {
+    std::wstring found;
+    try {
+        found = Adb::locate().path;
+    } catch (const ShotError&) {
+    }
+    AdbStatus status;
+    status.placeholder = found.empty() ? L("Not found") : shortPath(found);
+    auto const& chosen = settings().adbPath;
+    if (chosen.find_first_not_of(L" \t\"") == std::wstring::npos) {
+        status.warning = found.empty();
+        status.detail = found.empty() ? L("adb was not found. Install Platform-Tools or enter the path to adb.exe.")
+                                      : L("Found automatically. Enter a path to use another adb.");
+    } else {
+        status.warning = resolveAdb(chosen).empty();
+        status.detail = status.warning ? L("There is no adb.exe at this path.") : L("This path is used instead of the automatic search.");
+    }
+    return status;
+}
+
+void chooseAdb() {
+    auto dialog = winrt::try_create_instance<IFileOpenDialog>(CLSID_FileOpenDialog);
+    if (!dialog) return;
+    DWORD options = 0;
+    dialog->GetOptions(&options);
+    dialog->SetOptions(options | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST);
+    COMDLG_FILTERSPEC only{L"adb.exe", L"adb.exe"};
+    dialog->SetFileTypes(1, &only);
+    winrt::com_ptr<IShellItem> picked;
+    if (FAILED(dialog->Show(frame)) || FAILED(dialog->GetResult(picked.put()))) return;
+    PWSTR path = nullptr;
+    if (FAILED(picked->GetDisplayName(SIGDN_FILESYSPATH, &path))) return;
+    settings().adbPath = path;
+    CoTaskMemFree(path);
+    changed();
+}
+
+void adbCard() {
+    auto status = adbStatus();
+    auto field = modern(wxc::TextBox());
+    field.PlaceholderText(status.placeholder);
+    // Ресурс для поля с курсором шаблон не берёт, поэтому цвет подсказки задаётся прямо.
+    field.PlaceholderForeground(paint(darkTheme ? 0x87FFFFFF : 0x72000000));
+    field.Text(settings().adbPath);
+    field.IsSpellCheckEnabled(false);
+    field.Margin({36, 10, 0, 0});  // вровень с названием
+    wx::Automation::AutomationProperties::SetName(field, L("Path to adb"));
+    auto choose = push(L("Choose…"));
+    choose.Click([](auto&&, auto&&) { app::post(chooseAdb); });
+    auto hint = card(L"\uE756", L("Path to adb"), status.detail, choose, 12, status.warning, field);
+    // Окно не перестраиваем: поле потеряло бы курсор.
+    field.TextChanged([hint](winrt::Windows::Foundation::IInspectable const& sender, auto&&) {
+        std::wstring typed{sender.as<wxc::TextBox>().Text()};
+        if (typed == settings().adbPath) return;
+        settings().adbPath = typed;
+        settings().save();
+        auto now = adbStatus();
+        setNote(hint, now.detail, now.warning);
+    });
+}
+
 // ---- Окно ----
 
 /// Высота окна по содержимому; при первом показе ещё и по центру рабочей области.
@@ -420,6 +512,8 @@ void build() {
 
     card(L"\uE7F4", L("Include emulators"), L("When several devices are connected, a menu opens. The last used device comes first."),
          toggle(L("Include emulators"), settings().includeEmulators, [](bool on) { settings().includeEmulators = on; }), 12);
+
+    adbCard();
 
     // Приложение
     bool available = LoginItem::available();

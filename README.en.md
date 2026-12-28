@@ -42,10 +42,11 @@ You need Windows 10 version 2004 or later (or Windows 11) and `adb`. It comes wi
 winget install Google.PlatformTools
 ```
 
-1. Download `ADB-Screenshot-x64.zip` from the [release page](https://github.com/danilinus/adb-screenshot-windows/releases/latest). For ARM computers there is `ADB-Screenshot-arm64.zip`.
-2. Extract it to a permanent folder, for example `%LOCALAPPDATA%\Programs\ADB Screenshot`, and run `AdbScreenshot.exe`. It is a single file of about 1 MB: nothing to install or download.
-3. The app is not signed, so Windows may show a SmartScreen warning: click More info → Run anyway.
-4. For the shortcut to always work, turn on starting at sign-in in Settings.
+1. Download `ADB-Screenshot-Setup.exe` from the [release page](https://github.com/danilinus/adb-screenshot-windows/releases/latest) and run it. One installer covers x64 and ARM; no administrator rights needed.
+2. The app is not signed, so Windows may show a SmartScreen warning: click More info → Run anyway.
+3. For the shortcut to always work, turn on starting at sign-in in the installer or in Settings.
+
+Without installing: extract `ADB-Screenshot-x64.zip` (or `arm64`) to a permanent folder and run `AdbScreenshot.exe`. It is a single file of about 1 MB.
 
 [USB debugging](https://developer.android.com/studio/debug/dev-options) must be enabled on the phone. For Wi‑Fi on Android 11 and later, [pair the phone](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi) once with `adb pair` or in Android Studio.
 
@@ -53,7 +54,7 @@ winget install Google.PlatformTools
 
 Open them from the icon in the notification area (it may be among the hidden icons, under the `^` arrow); you can also choose how the icon looks. If the icon is off, use the button in the screenshot notification.
 
-`adb` is looked up in `%ANDROID_HOME%` and `%ANDROID_SDK_ROOT%`, then in `%LOCALAPPDATA%\Android\Sdk`, `PATH`, winget links and `C:\platform-tools`.
+`adb` is looked up in `%ANDROID_HOME%` and `%ANDROID_SDK_ROOT%`, then in `%LOCALAPPDATA%\Android\Sdk`, `PATH`, winget links and `C:\platform-tools`. If yours is elsewhere, set it in the "Path to adb" field. If no `adb` is found at all, the notification offers an "Install adb" button: it runs `winget install Google.PlatformTools`, and you accept Google's terms yourself.
 
 No notifications? Check whether Do not disturb is on: in that mode they go straight to the notification center.
 
@@ -77,11 +78,11 @@ The first command builds the app into `build\x64` (`.\build.cmd arm64` for ARM),
 
 ### Releasing a version
 
-Raise the version in `src/version.h`, describe it in [CHANGELOG.md](CHANGELOG.md) and push a `vX.Y.Z` tag. GitHub Actions builds the archives and creates the release.
+Raise the version in `src/version.h`, describe it in [CHANGELOG.md](CHANGELOG.md) and push a `vX.Y.Z` tag. GitHub Actions builds the archives and the installer (Inno Setup, `installer.cmd`), tests it and creates the release.
 
 ## Uninstalling
 
-Turn off starting at sign-in and the Start menu shortcut in Settings, quit the app and delete its folder. Settings are kept in the registry under `HKCU\Software\danilinus\ADB Screenshot`; the notification icon and the error log are in `%LOCALAPPDATA%\ADB Screenshot`.
+If you used the installer, remove the app under Settings → Apps: it closes itself, and autostart and the shortcut go away. If you extracted the archive, turn off starting at sign-in and the Start menu shortcut in Settings, quit the app and delete its folder. Settings are kept in the registry under `HKCU\Software\danilinus\ADB Screenshot`; the notification icon and the error log are in `%LOCALAPPDATA%\ADB Screenshot`.
 
 ## License
 

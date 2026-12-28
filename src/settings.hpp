@@ -26,6 +26,8 @@ public:
 
     bool saveToFile = true;
     std::wstring folder;
+    /// Путь к adb, указанный вручную; пустой — искать самим.
+    std::wstring adbPath;
     bool includeEmulators = true;
     bool showTrayIcon = true;
     TrayIcon trayIcon = TrayIcon::framedLetters;

@@ -65,3 +65,11 @@
 "Large preview" = "Duży podgląd";
 "Preview on the side" = "Podgląd z boku";
 "Thumbnail" = "Miniatura";
+"Install adb" = "Zainstaluj adb";
+"Path to adb" = "Ścieżka do adb";
+"Found automatically. Enter a path to use another adb." = "Znaleziono automatycznie. Wpisz ścieżkę, aby użyć innego adb.";
+"adb was not found. Install Platform-Tools or enter the path to adb.exe." = "Nie znaleziono adb. Zainstaluj Platform-Tools lub podaj ścieżkę do adb.exe.";
+"This path is used instead of the automatic search." = "Ta ścieżka jest używana zamiast wyszukiwania.";
+"There is no adb.exe at this path." = "Pod tą ścieżką nie ma adb.exe.";
+"Check the path to adb in Settings" = "Sprawdź ścieżkę do adb w ustawieniach";
+"Not found" = "Nie znaleziono";
