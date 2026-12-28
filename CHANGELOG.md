@@ -1,0 +1,8 @@
+# История версий
+
+## 1.0.0
+
+- Первая версия для Windows с функциями [ADB Screenshot для macOS](https://github.com/danilinus/adb-screenshot) 1.4.0: снимок в буфер обмена из «Пуска» или по Alt+Shift+A, сохранение в папку, выбор из нескольких устройств, подключение по IP, 13 языков. / First Windows release with the features of ADB Screenshot 1.4.0 for macOS: screenshot to the clipboard from Start or with Alt+Shift+A, saving to a folder, choosing among devices, connecting by IP, 13 languages.
+- Результат показывается уведомлением Windows с превью, его вид выбирается в настройках. / The result is shown as a Windows notification with a preview; its look is chosen in Settings.
+
+Приложение не подписано: если Windows покажет предупреждение SmartScreen, нажмите «Подробнее» → «Выполнить в любом случае». / The app is not signed: if SmartScreen warns you, click More info → Run anyway.

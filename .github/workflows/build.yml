@@ -1,0 +1,19 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./test.cmd
+        shell: cmd
+      - run: build.cmd x64
+        shell: cmd
+      - run: build.cmd arm64
+        shell: cmd

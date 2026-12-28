@@ -1,0 +1,48 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Сверить тег с версией приложения
+        shell: pwsh
+        run: |
+          $version = [regex]::Match((Get-Content src/version.h -Raw), '#define APP_VERSION "([^"]+)"').Groups[1].Value
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Тег $env:GITHUB_REF_NAME не совпадает с версией $version" }
+          $on = $false
+          $notes = foreach ($line in Get-Content CHANGELOG.md -Encoding utf8) {
+            if ($line -eq "## $version") { $on = $true; continue }
+            if ($line.StartsWith('## ')) { $on = $false }
+            if ($on) { $line }
+          }
+          if (-not ($notes -join '').Trim()) { throw "В CHANGELOG.md нет раздела $version" }
+          $notes | Set-Content notes.md -Encoding utf8
+      - run: ./test.cmd
+        shell: cmd
+      - run: build.cmd x64
+        shell: cmd
+      - run: build.cmd arm64
+        shell: cmd
+      - name: Упаковать
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          foreach ($arch in 'x64', 'arm64') {
+            $name = "ADB-Screenshot-$arch.zip"
+            Compress-Archive -Path "build/$arch/AdbScreenshot.exe", LICENSE -DestinationPath "dist/$name"
+            $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLower()
+            "$hash  $name" | Set-Content "dist/$name.sha256"
+          }
+      - name: Создать релиз
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist).FullName `
+            --title "ADB Screenshot $($env:GITHUB_REF_NAME.Substring(1))" --notes-file notes.md --verify-tag
