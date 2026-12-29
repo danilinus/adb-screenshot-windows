@@ -5,6 +5,7 @@
 #include <winrt/Windows.UI.Xaml.Interop.h>
 
 #include "app.hpp"
+#include "keyhook.hpp"
 
 using namespace ui;
 
@@ -106,7 +107,11 @@ void show(std::vector<Entry> entries, POINT anchor, float offsetX, float offsetY
     current = flyout;
     root.RequestedTheme(dark() ? wx::ElementTheme::Dark : wx::ElementTheme::Light);
     SetWindowPos(host, HWND_TOPMOST, anchor.x, anchor.y, 1, 1, SWP_SHOWWINDOW);
-    SetForegroundWindow(host);
+    // После перехваченного сочетания права на передний план нет: Windows видела только чужой ввод.
+    if (!SetForegroundWindow(host)) {
+        KeyHook::sendMask();
+        SetForegroundWindow(host);
+    }
     SetFocus(island.window);
 
     auto open = [flyout, offsetX, offsetY] {

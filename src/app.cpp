@@ -12,6 +12,7 @@
 
 #include "app.hpp"
 #include "image.hpp"
+#include "keyhook.hpp"
 #include "menu.hpp"
 #include "notify.hpp"
 #include "resource.h"
@@ -24,7 +25,7 @@ namespace {
 const wchar_t* windowClass = L"AdbScreenshotMain";
 const wchar_t* mutexName = L"Local\\danilinus.adb-screenshot";
 
-enum { messageTask = WM_APP + 1, messageReopen, messageTray, messageQuit, messageSettings };
+enum { messageTask = WM_APP + 1, messageReopen, messageTray, messageQuit, messageSettings, messageHooked };
 enum { hotCapture = 1 };
 enum { timerWorking = 1 };
 
@@ -45,16 +46,24 @@ HICON trayHandle = nullptr;
 bool trayShown = false;
 HWND lastForeground = nullptr;
 UINT taskbarCreated = 0;
+KeyHook keyHook;
 
 void capture(std::wstring address = L"");
 void openSettings() { settings_window::show(host); }
 
-void releaseShortcut() { UnregisterHotKey(mainWindow, hotCapture); }
+void releaseShortcut() {
+    UnregisterHotKey(mainWindow, hotCapture);
+    keyHook.stop();
+}
 
 bool registerShortcut() {
     releaseShortcut();
+    host.shortcutIntercepted = false;
     if (!settings->shortcut) return true;
-    return RegisterHotKey(mainWindow, hotCapture, settings->shortcut->modifiers | MOD_NOREPEAT, settings->shortcut->key);
+    if (RegisterHotKey(mainWindow, hotCapture, settings->shortcut->modifiers | MOD_NOREPEAT, settings->shortcut->key)) return true;
+    // Многие сочетания с Win держит за собой Windows, даже те, что ничего не делают: такие перехватываем.
+    host.shortcutIntercepted = (settings->shortcut->modifiers & MOD_WIN) && keyHook.start(mainWindow, messageHooked, settings->shortcut);
+    return host.shortcutIntercepted;
 }
 
 // ---- Файл последнего снимка ----
@@ -390,6 +399,9 @@ LRESULT CALLBACK mainProc(HWND window, UINT message, WPARAM wParam, LPARAM lPara
         case WM_HOTKEY:
             if (wParam == hotCapture) app::post([] { capture(); });
             return 0;
+        case messageHooked:
+            app::post([] { capture(); });
+            return 0;
         case WM_TIMER:
             if (wParam == timerWorking) {
                 KillTimer(window, timerWorking);
@@ -525,6 +537,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int) {
         DispatchMessageW(&message);
     }
 
+    releaseShortcut();
     settings_window::destroy();
     menu::destroy();
     notify::shutdown();

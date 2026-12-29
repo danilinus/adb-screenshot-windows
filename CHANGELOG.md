@@ -1,5 +1,13 @@
 # История версий
 
+## 1.0.2
+
+- Можно назначить сочетания с Win, которые Windows держит за собой, например Win + Shift + A. / Win shortcuts that Windows keeps for itself, such as Win + Shift + A, can now be assigned.
+- Если сочетание занято Windows или другой программой, настройки предупреждают об этом. / Settings warn when Windows or another app already uses the shortcut.
+- Настройки предупреждают и о привычных сочетаниях вроде Ctrl + C. / They also warn about familiar shortcuts such as Ctrl + C.
+
+Приложение не подписано: если Windows покажет предупреждение SmartScreen, нажмите «Подробнее» → «Выполнить в любом случае». / The app is not signed: if SmartScreen warns you, click More info → Run anyway.
+
 ## 1.0.1
 
 - Если adb не найден, в уведомлении есть кнопка «Установить adb». / When adb is missing, the notification has an "Install adb" button.

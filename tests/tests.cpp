@@ -181,6 +181,10 @@ int main() {
     }
     RegDeleteTreeW(HKEY_CURRENT_USER, root.c_str());
     check(!Shortcut{'A', MOD_SHIFT}.valid() && Shortcut{VK_F12, 0}.valid(), "глобальному сочетанию нужен Ctrl, Alt, Win или F1–F24");
+    check(Shortcut{'A', MOD_WIN | MOD_SHIFT}.valid() && !Shortcut{'L', MOD_WIN}.valid(), "сочетания с Win можно назначить, кроме Win + L");
+    check(Shortcut{'C', MOD_CONTROL}.usualAction() == L"Copy" && Shortcut{'C', MOD_CONTROL | MOD_SHIFT}.usualAction().empty() &&
+              Shortcut::standard().usualAction().empty(),
+          "о привычных сочетаниях известно, что они делают");
 
     check(!LoginItem::needsRefresh(L"\"" + executablePath() + L"\" --background"), "вторая копия не перехватывает автозапуск");
     check(LoginItem::needsRefresh(L"\"C:\\nope\\app.exe\" --background"), "после перемещения путь обновляется");

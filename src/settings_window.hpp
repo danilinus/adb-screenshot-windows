@@ -14,6 +14,8 @@ struct SettingsHost {
     std::function<void()> releaseShortcut;
     std::function<void()> openFolder;
     bool shortcutFailed = false;
+    /// Сочетание занято Windows или другой программой и работает через перехват клавиш.
+    bool shortcutIntercepted = false;
 };
 
 namespace settings_window {

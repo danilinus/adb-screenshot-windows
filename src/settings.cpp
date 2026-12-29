@@ -7,6 +7,7 @@
 using Microsoft::WRL::ComPtr;
 
 bool Shortcut::valid() const {
+    if (modifiers == MOD_WIN && key == 'L') return false;  // блокировку экрана не перехватить
     return (modifiers & (MOD_CONTROL | MOD_ALT | MOD_WIN)) != 0 || (key >= VK_F1 && key <= VK_F24);
 }
 
@@ -29,6 +30,30 @@ std::wstring Shortcut::label() const {
     UINT character = MapVirtualKeyW(key, MAPVK_VK_TO_CHAR) & 0x7FFF;
     if (character > 32) return result + (wchar_t)character;
     return result + L"#" + std::to_wstring(key);
+}
+
+std::wstring Shortcut::usualAction() const {
+    // Только то, что Windows считает свободным: занятое ею самой видно по отказу в регистрации.
+    struct Known {
+        UINT modifiers, key;
+        const char* action;  // ключ перевода
+    };
+    constexpr UINT ctrl = MOD_CONTROL, shift = MOD_SHIFT, alt = MOD_ALT;
+    static const Known known[] = {
+        {ctrl, 'C', "Copy"},          {ctrl, VK_INSERT, "Copy"},      {ctrl, 'V', "Paste"},
+        {ctrl | shift, 'V', "Paste"}, {ctrl, 'X', "Cut"},             {ctrl, 'Z', "Undo"},
+        {ctrl, 'Y', "Redo"},          {ctrl | shift, 'Z', "Redo"},    {ctrl, 'A', "Select all"},
+        {ctrl, 'S', "Save"},          {ctrl, 'F', "Find"},            {0, VK_F3, "Find"},
+        {ctrl, 'N', "New"},           {ctrl, 'O', "Open"},            {ctrl, 'P', "Print"},
+        {ctrl, 'T', "New tab"},       {ctrl, 'W', "Close tab"},       {ctrl, 'R', "Refresh"},
+        {0, VK_F5, "Refresh"},        {0, VK_F1, "Help"},             {0, VK_F2, "Rename"},
+        {0, VK_F11, "Full screen"},   {alt, VK_LEFT, "Back"},         {alt, VK_RIGHT, "Forward"},
+        {alt, VK_ESCAPE, "Switch windows"},                            {alt, VK_SNAPSHOT, "Window screenshot"},
+        {MOD_WIN, 'V', "Clipboard history"},
+    };
+    for (auto const& entry : known)
+        if (entry.modifiers == modifiers && entry.key == key) return L(entry.action);
+    return L"";
 }
 
 std::wstring iconTitle(TrayIcon icon) {

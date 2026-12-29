@@ -10,6 +10,8 @@ struct Shortcut {
     /// Для глобального нужен Ctrl, Alt или Win либо функциональная клавиша.
     bool valid() const;
     std::wstring label() const;
+    /// Что это сочетание обычно делает в программах; пусто — не из известных.
+    std::wstring usualAction() const;
     bool operator==(const Shortcut&) const = default;
 };
 

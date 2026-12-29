@@ -17,6 +17,7 @@
 
 #include "app.hpp"
 #include "core.hpp"
+#include "keyhook.hpp"
 #include "menu.hpp"
 #include "resource.h"
 #include "version.h"
@@ -30,6 +31,7 @@ namespace {
 
 constexpr double width = 620;
 constexpr UINT messageRebuild = WM_APP + 1;
+constexpr UINT messageRecorded = WM_APP + 2;
 const wchar_t* className = L"AdbScreenshotSettings";
 
 SettingsHost* host = nullptr;
@@ -38,6 +40,7 @@ Island island;
 wxc::ScrollViewer scroll{nullptr};
 wxc::StackPanel panel{nullptr};
 bool recording = false;
+KeyHook recorderHook;  // сочетания с Win забрала бы Windows раньше окна
 bool darkTheme = false;
 
 void build();
@@ -201,6 +204,7 @@ void tooltip(wx::DependencyObject const& element, std::wstring const& value) {
 void startRecording() {
     host->releaseShortcut();  // иначе текущее сочетание сработает вместо записи
     recording = true;
+    recorderHook.start(frame, messageRecorded, std::nullopt);
     SetFocus(island.window);
     PostMessageW(frame, messageRebuild, 0, 0);
 }
@@ -208,21 +212,16 @@ void startRecording() {
 void stopRecording() {
     if (!recording) return;
     recording = false;
+    recorderHook.stop();
     host->shortcutFailed = !host->registerShortcut();
     PostMessageW(frame, messageRebuild, 0, 0);
 }
 
-void record(UINT key) {
+void record(UINT key, UINT modifiers) {
     for (UINT modifier : {VK_SHIFT, VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN, VK_LSHIFT, VK_RSHIFT, VK_LCONTROL, VK_RCONTROL, VK_LMENU,
                           VK_RMENU})
         if (key == modifier) return;
-    auto down = [](int code) { return GetKeyState(code) < 0; };
-    UINT modifiers = 0;
-    if (down(VK_CONTROL)) modifiers |= MOD_CONTROL;
-    if (down(VK_MENU)) modifiers |= MOD_ALT;
-    if (down(VK_SHIFT)) modifiers |= MOD_SHIFT;
-    if (down(VK_LWIN) || down(VK_RWIN)) modifiers |= MOD_WIN;
-
+    if (key == KeyHook::maskKey) return;
     Shortcut shortcut{key, modifiers};
     if (key == VK_ESCAPE && !modifiers) {
         stopRecording();
@@ -233,6 +232,16 @@ void record(UINT key) {
     } else {
         MessageBeep(MB_ICONWARNING);
     }
+}
+
+UINT heldModifiers() {
+    auto down = [](int code) { return GetKeyState(code) < 0; };
+    UINT modifiers = 0;
+    if (down(VK_CONTROL)) modifiers |= MOD_CONTROL;
+    if (down(VK_MENU)) modifiers |= MOD_ALT;
+    if (down(VK_SHIFT)) modifiers |= MOD_SHIFT;
+    if (down(VK_LWIN) || down(VK_RWIN)) modifiers |= MOD_WIN;
+    return modifiers;
 }
 
 // ---- Значки и язык ----
@@ -489,10 +498,16 @@ void build() {
         });
         shortcut.Children().Append(clear);
     }
+    // Занятые Windows сочетания узнаются по отказу в регистрации, списка таких сочетаний нет.
+    bool overrides = host->shortcutIntercepted && !recording;
+    std::wstring usual = settings().shortcut && !recording ? settings().shortcut->usualAction() : L"";
     card(L"\uE765", L("Keyboard shortcut"),
-         host->shortcutFailed ? L("This shortcut is already used by another app.")
-                              : L("Click and press a new shortcut. If nothing happens, Windows already uses it. Esc cancels."),
-         shortcut, 0, host->shortcutFailed);
+         host->shortcutFailed ? L("Windows or another app already uses this shortcut. Choose another one.")
+         : overrides ? L("Windows or another app uses this shortcut: its usual action won't run while ADB Screenshot is open. It doesn't work in administrator windows.")
+         : !usual.empty()
+             ? L("This shortcut usually means “%@”. While ADB Screenshot is open, other apps won't get it.", usual)
+             : L("Click and press a new shortcut. Esc cancels."),
+         shortcut, 0, host->shortcutFailed || overrides || !usual.empty());
 
     // Сохранение
     card(L"\uE74E", L("Save screenshots to a folder"), L("Screenshots are always copied to the clipboard."),
@@ -564,6 +579,9 @@ LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wParam, LPARAM lPar
         case messageRebuild:
             build();
             return 0;
+        case messageRecorded:
+            if (recording) record((UINT)wParam, (UINT)lParam);
+            return 0;
         case WM_SIZE:
             island.resize(LOWORD(lParam), HIWORD(lParam));
             return 0;
@@ -582,6 +600,7 @@ LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wParam, LPARAM lPar
         case WM_DESTROY:
             if (recording) {
                 recording = false;
+                recorderHook.stop();
                 host->shortcutFailed = !host->registerShortcut();
             }
             island.close();
@@ -647,7 +666,7 @@ bool preTranslate(MSG const& message) {
     if (!frame || GetAncestor(message.hwnd, GA_ROOT) != frame) return false;
     if (recording) {
         if (message.message == WM_KEYDOWN || message.message == WM_SYSKEYDOWN) {
-            record((UINT)message.wParam);
+            record((UINT)message.wParam, heldModifiers());
             return true;
         }
         if (message.message == WM_CHAR || message.message == WM_SYSCHAR) return true;

@@ -24,7 +24,7 @@ From the Start menu or with a keyboard shortcut, without Android Studio or a ter
 ## Features
 
 - **Launch from Start.** Type `adb` and press Enter: the screenshot is on the clipboard and focus is back in the app you were using.
-- **Global shortcut.** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> by default, changeable in Settings.
+- **Global shortcut.** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> by default, changeable in Settings. Win shortcuts that Windows keeps for itself (such as <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>) work too: the app intercepts them, though not while a window run as administrator is active. <kbd>Win</kbd>+<kbd>L</kbd> cannot be intercepted.
 - **Windows notification with a preview.** Click it to open the screenshot; its buttons show the file in Explorer and open Settings. Pick its look in Settings: thumbnail (default), screenshot on the side or large preview.
 - **Save to a folder.** `Pictures\ADB Screenshots` by default; choose another folder or turn saving off.
 - **Several devices.** A menu opens at the cursor: the last used one first, then phones, then emulators. Pick with a click, Enter or a number key.
